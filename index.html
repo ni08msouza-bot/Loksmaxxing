@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Looksmaxxing</title>
+<style>
+:root{
+  --ink:#eaf6ff; --mute:rgba(234,246,255,.6); --faint:rgba(234,246,255,.34);
+  --ac:#8fdcff; --ac2:#38bdf8; --glow:rgba(143,220,255,.5);
+  --glass:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.bg{position:fixed;inset:0;overflow:hidden;z-index:0}
+.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;background:radial-gradient(circle,rgba(56,189,248,.75),rgba(56,189,248,0) 65%)}
+.bg i:nth-child(1){width:380px;height:380px;left:-120px;top:-80px;animation:d1 22s ease-in-out infinite alternate}
+.bg i:nth-child(2){width:320px;height:320px;right:-120px;top:38%;animation:d2 26s ease-in-out infinite alternate;opacity:.4}
+.bg i:nth-child(3){width:360px;height:360px;left:10%;bottom:-160px;animation:d3 30s ease-in-out infinite alternate;opacity:.35}
+@keyframes d1{to{transform:translate(90px,120px)}}@keyframes d2{to{transform:translate(-110px,-90px)}}@keyframes d3{to{transform:translate(140px,-70px)}}
+#app{position:fixed;inset:0;z-index:1}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;opacity:0;visibility:hidden;transform:translateY(16px) scale(.985);
+  transition:opacity .5s var(--ease),transform .5s var(--ease),visibility 0s .5s;
+  padding:max(22px,env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
+.screen.active{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.wrap{max-width:460px;margin:0 auto}
+/* liquid glass */
+.glass{position:relative;background:var(--glass);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  border-radius:26px;border:1px solid rgba(255,255,255,.09);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.04),inset 0 0 26px rgba(143,220,255,.06),0 18px 50px rgba(0,0,0,.55)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(140deg,rgba(255,255,255,.6),rgba(255,255,255,0) 34%,rgba(143,220,255,0) 64%,rgba(143,220,255,.4));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.btn{display:block;width:100%;padding:17px 20px;border-radius:999px;font-weight:650;font-size:16px;letter-spacing:.01em;color:#00131f;
+  background:linear-gradient(180deg,#b9ebff,#4cc6fb);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 34px rgba(56,189,248,.35);
+  transition:transform .25s var(--ease),opacity .3s,box-shadow .3s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.3;box-shadow:none;cursor:not-allowed}
+.btn.ghost{color:var(--ink);background:var(--glass);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.12)}
+.eyebrow{font-size:11px;letter-spacing:.22em;color:var(--ac);text-transform:uppercase}
+h1,h2,h3,p{margin:0}
+/* intro */
+#s-intro .wrap{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:10px 0}
+.logo{font-size:clamp(40px,13vw,58px);font-weight:700;letter-spacing:-.035em;line-height:.95;
+  background:linear-gradient(180deg,#fff 20%,var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mute);font-size:17px;line-height:1.5}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);padding:16px 8px;text-align:center}
+.facts b{display:block;font-size:24px;font-weight:650;color:var(--ac)}
+.facts span{font-size:12px;color:var(--mute)}
+.chk{display:flex;gap:12px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--mute);cursor:pointer;text-align:left}
+.chk input{display:none}
+.chk .bx{flex:none;width:24px;height:24px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);display:grid;place-items:center;transition:.3s var(--ease)}
+.chk .bx svg{width:14px;opacity:0;transform:scale(.4);transition:.3s var(--ease)}
+.chk input:checked+.bx{background:var(--ac);border-color:var(--ac);box-shadow:0 0 18px var(--glow)}
+.chk input:checked+.bx svg{opacity:1;transform:none}
+/* quiz */
+#s-quiz{display:flex;flex-direction:column}
+.qtop{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:999px;margin-bottom:26px}
+.qtop .bk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;color:var(--ac)}
+.bar{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--ac2),var(--ac));box-shadow:0 0 14px var(--glow);transition:width .6s var(--ease)}
+.qtop span{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+.deck{display:grid}
+.qcard{grid-area:1/1;padding:26px 20px 20px;transition:transform .55s var(--ease),opacity .45s;align-self:start}
+.qcard.from-r{transform:translateX(60px);opacity:0}.qcard.from-l{transform:translateX(-60px);opacity:0}
+.qcard.to-l{transform:translateX(-60px);opacity:0}.qcard.to-r{transform:translateX(60px);opacity:0}
+.qcard h2{font-size:24px;line-height:1.2;letter-spacing:-.02em;font-weight:650;margin:10px 0 8px}
+.qh{font-size:13.5px;color:var(--mute);line-height:1.45;margin-bottom:18px;min-height:1px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;padding:15px 16px;border-radius:18px;font-size:15px;line-height:1.3;
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);transition:.3s var(--ease)}
+.opt .dot{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);transition:.3s var(--ease)}
+.opt:active{transform:scale(.98)}
+.opt.sel{background:rgba(143,220,255,.14);border-color:rgba(143,220,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 26px rgba(143,220,255,.2)}
+.opt.sel .dot{border-color:var(--ac);background:radial-gradient(circle,var(--ac) 45%,transparent 50%);box-shadow:0 0 12px var(--glow)}
+/* photos */
+#s-photos .wrap{display:flex;flex-direction:column;gap:18px}
+#s-photos h2{font-size:28px;letter-spacing:-.025em;margin-top:8px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.slot{aspect-ratio:3/4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;overflow:hidden;text-align:center;padding:10px;transition:transform .3s var(--ease)}
+.slot:active{transform:scale(.97)}
+.slot svg{width:62%;opacity:.8}
+.slot b{font-size:15px}.slot small{color:var(--mute);font-size:12px;line-height:1.3}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;opacity:0;transition:opacity .5s}
+.slot.has img{opacity:1}
+.slot .tag{position:absolute;left:10px;bottom:10px;z-index:2;font-size:11px;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0}
+.slot.has .tag{opacity:1}
+.tips{display:grid;gap:8px;padding:0;margin:0;list-style:none;font-size:13.5px;color:var(--mute)}
+.tips li{display:flex;gap:10px;align-items:center}.tips li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--ac);box-shadow:0 0 10px var(--glow)}
+.priv{font-size:12px;color:var(--faint);text-align:center;line-height:1.5}
+/* scan */
+#s-scan .wrap{display:flex;flex-direction:column;gap:16px;align-items:center;min-height:100%;justify-content:center}
+.scanbox{padding:8px;width:fit-content;max-width:100%}
+.scanbox canvas{display:block;border-radius:20px;background:#00080f}
+.st{width:100%;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.st .row{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.st .row b{color:var(--ac);font-weight:600}
+.lgs{display:flex;flex-direction:column;gap:5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--mute);min-height:78px}
+.lgs div{animation:in .4s var(--ease)}.lgs div::before{content:"✓ ";color:var(--ac)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+/* error */
+#s-error .wrap{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center}
+.errc{padding:26px 20px;display:flex;flex-direction:column;gap:12px}.errc h2{font-size:22px}.errc p{color:var(--mute);line-height:1.5;font-size:14.5px}
+/* result */
+#s-result{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.pane{display:none;flex-direction:column;gap:14px}.pane.on{display:flex;animation:in .5s var(--ease)}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 2px}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;padding:22px 14px 20px;gap:6px;align-items:center}
+.hero .col{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.hero .col+.col{border-left:1px solid rgba(255,255,255,.1)}
+.ring{position:relative;width:100%;aspect-ratio:1}
+.ring.big{max-width:176px}.ring.sm{max-width:116px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ring circle{fill:none;stroke-linecap:round}
+.ring .tr{stroke:rgba(255,255,255,.08)}
+.ring .pg{stroke-dasharray:var(--c);stroke-dashoffset:var(--c);transition:stroke-dashoffset 1.8s var(--ease) .2s;filter:drop-shadow(0 0 7px var(--glow))}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ring.big .num{font-size:50px}.ring.sm .num{font-size:32px;color:var(--ac)}
+.tier{font-size:12px;letter-spacing:.2em;font-weight:700;padding:7px 14px;border-radius:99px;background:rgba(143,220,255,.14);border:1px solid rgba(143,220,255,.5);color:var(--ac);box-shadow:0 0 22px rgba(143,220,255,.18)}
+.cap{font-size:12px;color:var(--mute);line-height:1.4;max-width:150px}
+.lbl{font-size:11px;letter-spacing:.2em;color:var(--mute);text-transform:uppercase}
+.subs{padding:8px 18px}
+.sub{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.sub:last-child{border-bottom:0}
+.sub span{font-size:14.5px}.sub b{font-variant-numeric:tabular-nums;color:var(--ac);font-weight:650}
+.sub .bar{grid-column:1/-1;height:4px}.sub .bar i{transition:width 1.2s var(--ease) .3s}
+.note{font-size:12px;color:var(--faint);line-height:1.5;padding:0 6px}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13.5px}
+.mrow:last-child{border-bottom:0}.mrow small{color:var(--faint);font-size:11.5px}.mrow b{color:var(--ac);font-variant-numeric:tabular-nums}
+.mrow em{font-style:normal;color:var(--mute);text-align:right}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;margin:0 -20px;padding-left:20px;padding-right:20px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:10px 16px;border-radius:99px;font-size:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.15);transition:.35s var(--ease)}
+.chip.on{background:rgba(143,220,255,.18);border-color:rgba(143,220,255,.65);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 24px rgba(143,220,255,.25)}
+.plan{padding:20px 18px;display:flex;flex-direction:column;gap:14px}
+.plan h3{font-size:22px;letter-spacing:-.02em}
+.meas{font-size:12.5px;color:var(--ac);line-height:1.5}
+.tip{display:grid;grid-template-columns:28px 1fr;gap:12px;animation:in .5s var(--ease) both}
+.tip i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--ac);background:rgba(143,220,255,.12);border:1px solid rgba(143,220,255,.35)}
+.tip b{display:block;font-size:15px;margin-bottom:3px}.tip p{font-size:14px;color:var(--mute);line-height:1.5}
+.tabbar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,40px);opacity:0;pointer-events:none;z-index:20;display:flex;padding:6px;border-radius:999px;transition:.6s var(--ease)}
+body.res .tabbar{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.tabbar .ind{position:absolute;top:6px;bottom:6px;left:6px;width:96px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(143,220,255,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 22px rgba(143,220,255,.25);transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.tabbar button{position:relative;width:96px;padding:12px 0;font-size:14px;font-weight:600;color:var(--mute);transition:color .3s}
+.tabbar button.on{color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+<main id="app">
+
+<section class="screen active" id="s-intro"><div class="wrap">
+  <div class="eyebrow">Análise facial por IA</div>
+  <h1 class="logo">Looks<br>maxxing</h1>
+  <p class="lead">Uma nota justa para o seu rosto, medida em pontos reais da foto, e um plano só com o que a sua análise mostrou.</p>
+  <div class="glass facts"><div><b>11</b><span>perguntas</span></div><div><b>2</b><span>fotos</span></div><div><b>68</b><span>pontos medidos</span></div></div>
+  <label class="chk"><input type="checkbox" id="age"><span class="bx"><svg viewBox="0 0 24 24" fill="none" stroke="#00131f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    <span>Tenho 18 anos ou mais. Entendo que a nota mede só proporções do rosto e não define o meu valor.</span></label>
+  <button class="btn" id="start" disabled>Começar</button>
+  <p class="priv">As fotos são analisadas no seu aparelho e não são enviadas a nenhum servidor.</p>
+</div></section>
+
+<section class="screen" id="s-quiz"><div class="wrap" style="width:100%">
+  <div class="qtop glass"><button class="bk" id="qBack" aria-label="Voltar">‹</button><div class="bar"><i id="qFill"></i></div><span id="qCount">0/11</span></div>
+  <div class="deck" id="deck"></div>
+</div></section>
+
+<section class="screen" id="s-photos"><div class="wrap">
+  <div class="eyebrow">Última etapa</div>
+  <h2>Agora, suas fotos</h2>
+  <p class="lead" style="font-size:15px">Uma de frente e uma de lado. Quanto mais limpa a foto, mais justa a nota.</p>
+  <div class="slots">
+    <label class="slot glass" id="slotF"><input type="file" accept="image/*" hidden id="inF">
+      <svg viewBox="0 0 100 120" fill="none" stroke="#8fdcff" stroke-width="1.6" stroke-dasharray="4 4"><ellipse cx="50" cy="52" rx="28" ry="36"/><path d="M14 118c4-22 18-30 36-30s32 8 36 30"/></svg>
+      <b>De frente</b><small>olhe reto, rosto neutro</small><img alt=""><span class="tag">Frente ✓</span></label>
+    <label class="slot glass" id="slotS"><input type="file" accept="image/*" hidden id="inS">
+      <svg viewBox="0 0 100 120" fill="none" stroke="#8fdcff" stroke-width="1.6" stroke-dasharray="4 4"><path d="M58 16c-20-2-34 14-32 34 1 8-1 12-5 18 4 2 6 2 6 6-2 4 0 8 6 8 0 8 6 12 14 12 14 0 24-12 24-34 0-26-4-42-13-44z"/><path d="M20 118c6-20 18-26 34-26"/></svg>
+      <b>De lado</b><small>perfil, 90° da câmera</small><img alt=""><span class="tag">Perfil ✓</span></label>
+  </div>
+  <ul class="tips"><li>Luz suave de frente, sem sombra forte</li><li>Sem óculos, boné ou cabelo cobrindo o rosto</li><li>Câmera na altura dos olhos, a uns 60 cm</li></ul>
+  <button class="btn" id="go" disabled>Analisar meu rosto</button>
+  <p class="priv">Nada sai do seu aparelho. Só o motor de IA (cerca de 1 MB) é baixado na primeira vez.</p>
+</div></section>
+
+<section class="screen" id="s-scan"><div class="wrap">
+  <div class="scanbox glass"><canvas id="cv"></canvas></div>
+  <div class="st glass"><div class="row"><span id="stTxt">Iniciando…</span><b id="stPct">0%</b></div><div class="bar"><i id="stFill"></i></div><div class="lgs" id="log"></div></div>
+</div></section>
+
+<section class="screen" id="s-error"><div class="wrap">
+  <div class="glass errc"><div class="eyebrow">Sem nota</div><h2 id="eT">—</h2><p id="eP"></p></div>
+  <button class="btn" id="eBtn">Tentar de novo</button>
+</div></section>
+
+<section class="screen" id="s-result"><div class="wrap">
+  <div class="pane on" id="p-nota">
+    <div class="hdr"><span class="eyebrow">Seu resultado</span></div>
+    <div class="glass hero">
+      <div class="col"><span class="lbl">Nota geral</span>
+        <div class="ring big"><svg viewBox="0 0 200 200"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3f6ff"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs><circle class="tr" cx="100" cy="100" r="86" stroke-width="10"/><circle class="pg" id="rgM" cx="100" cy="100" r="86" stroke-width="10" stroke="url(#gg)"/></svg><div class="num" id="nM">0.0</div></div>
+        <span class="tier" id="tM">—</span><span class="cap" id="dM"></span></div>
+      <div class="col"><span class="lbl">Potencial ↗</span>
+        <div class="ring sm"><svg viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="86" stroke-width="12"/><circle class="pg" id="rgP" cx="100" cy="100" r="86" stroke-width="12" stroke="#8fdcff" style="stroke-dasharray:var(--c)"/></svg><div class="num" id="nP">0.0</div></div>
+        <span class="cap" id="dP"></span></div>
+    </div>
+    <div class="glass subs" id="subs"></div>
+    <p class="note">Notas calculadas por medidas geométricas do rosto e textura da pele. Não medem carisma, expressão, estilo ou o que você é como pessoa.</p>
+    <button class="btn ghost" id="again">Refazer análise</button>
+  </div>
+  <div class="pane" id="p-analise">
+    <div class="hdr"><span class="eyebrow">Análise detalhada</span></div>
+    <div class="glass" style="padding:8px;width:fit-content;max-width:100%;margin:0 auto"><canvas id="cvR" style="display:block;border-radius:20px;max-width:100%"></canvas></div>
+    <div class="glass subs" id="meas"></div>
+    <div class="glass subs" id="notes" style="padding:16px 18px;font-size:13px;color:var(--mute);line-height:1.55"></div>
+  </div>
+  <div class="pane" id="p-plano">
+    <div class="hdr"><span class="eyebrow">Seu plano</span></div>
+    <p class="lead" style="font-size:14.5px">Só o que apareceu na sua análise e nas suas respostas.</p>
+    <div class="chips" id="chips"></div>
+    <div class="glass plan" id="plan"></div>
+  </div>
+</div></section>
+</main>
+
+<nav class="tabbar glass" id="tabbar"><div class="ind" id="ind"></div><button data-t="p-nota" class="on">Nota</button><button data-t="p-analise">Análise</button><button data-t="p-plano">Plano</button></nav>
+
+<script id="core">
+/* ===== Núcleo de medição (puro, testável) ===== */
+const Core=(()=>{
+  const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const M=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+  const rng=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+  const A=(P,ids)=>{let x=0,y=0;ids.forEach(i=>{x+=P[i].x;y+=P[i].y});return{x:x/ids.length,y:y/ids.length}};
+  const gs=(x,ideal,tol)=>Math.max(2,10*Math.exp(-0.5*Math.pow((x-ideal)/tol,2)));
+  const curve=v=>Math.min(10,Math.max(1,10*Math.pow(Math.min(10,Math.max(0,v))/10,1.3)));
+  const r1=v=>Math.round(v*10)/10;
+  const PAIRS=[[0,16],[1,15],[2,14],[3,13],[4,12],[5,11],[6,10],[7,9],[17,26],[18,25],[19,24],[20,23],[21,22],[36,45],[37,44],[38,43],[39,42],[40,47],[41,46],[31,35],[32,34],[48,54],[49,53],[50,52],[59,55],[58,56],[60,64],[61,63],[67,65]];
+  function rotate(raw){
+    const eR=A(raw,rng(36,41)),eL=A(raw,rng(42,47));
+    const th=Math.atan2(eL.y-eR.y,eL.x-eR.x),c=Math.cos(th),s=Math.sin(th),o=M(eR,eL);
+    return raw.map(p=>({x:o.x+(p.x-o.x)*c+(p.y-o.y)*s,y:o.y-(p.x-o.x)*s+(p.y-o.y)*c}));
+  }
+  function measureFront(raw,sex){
+    const P=rotate(raw);
+    const faceW=D(P[0],P[16]);
+    const browY=(A(P,rng(17,21)).y+A(P,rng(22,26)).y)/2;
+    const sto=M(P[62],P[66]);
+    const yaw=(P[30].x-(P[0].x+P[16].x)/2)/faceW;
+    const ICD=D(P[39],P[42]),eyeW=(D(P[36],P[39])+D(P[42],P[45]))/2;
+    const tilt=(Math.atan2(P[39].y-P[36].y,P[39].x-P[36].x)+Math.atan2(P[42].y-P[45].y,P[45].x-P[42].x))/2*180/Math.PI;
+    const space=ICD/eyeW;
+    const open=(D(P[37],P[41])+D(P[38],P[40])+D(P[43],P[47])+D(P[44],P[46]))/4/eyeW;
+    const noseW=D(P[31],P[35]);
+    const mouthW=D(P[48],P[54]);
+    const lip=D(P[66],P[57])/Math.max(1e-6,D(P[51],P[62]));
+    const jaw=D(P[5],P[11])/faceW;
+    const chin=D(sto,P[8])/Math.max(1e-6,D(P[33],sto));
+    const thirds=(P[33].y-browY)/(P[8].y-P[33].y);
+    const fwhr=faceW/(P[51].y-browY);
+    let mid=0;PAIRS.forEach(([a,b])=>mid+=(P[a].x+P[b].x)/2);mid/=PAIRS.length;
+    let e=0;PAIRS.forEach(([a,b])=>{e+=Math.hypot((P[a].x+P[b].x)/2-mid,(P[a].y-P[b].y)/2)});e=e/PAIRS.length/faceW;
+    const jawI=sex==='m'?.76:sex==='f'?.68:.72, fw=sex==='m'?2.05:sex==='f'?1.9:1.97;
+    const jawT=sex==='m'?'≈ 76%':sex==='f'?'≈ 68%':'≈ 72%';
+    const items=[
+      {k:'tilt',cat:'olhos',label:'Inclinação do canto dos olhos',val:tilt,fmt:tilt.toFixed(1)+'°',ideal:'+4° a +8°',score:gs(tilt,6,4),w:.4},
+      {k:'space',cat:'olhos',label:'Distância entre os olhos',val:space,fmt:space.toFixed(2)+'× um olho',ideal:'≈ 1,00×',score:gs(space,1,.18),w:.4},
+      {k:'open',cat:'olhos',label:'Abertura dos olhos',val:open,fmt:(open*100).toFixed(0)+'%',ideal:'≈ 34%',score:gs(open,.34,.07),w:.2},
+      {k:'noseW',cat:'nariz',label:'Nariz ÷ distância entre olhos',val:noseW/ICD,fmt:(noseW/ICD).toFixed(2)+'×',ideal:'≈ 1,00×',score:gs(noseW/ICD,1,.15),w:.65},
+      {k:'noseF',cat:'nariz',label:'Nariz ÷ largura do rosto',val:noseW/faceW,fmt:(noseW/faceW*100).toFixed(0)+'%',ideal:'≈ 26%',score:gs(noseW/faceW,.26,.05),w:.35},
+      {k:'mouthN',cat:'boca',label:'Largura da boca ÷ nariz',val:mouthW/noseW,fmt:(mouthW/noseW).toFixed(2)+'×',ideal:'≈ 1,5×',score:gs(mouthW/noseW,1.5,.25),w:.55},
+      {k:'lip',cat:'boca',label:'Lábio inferior ÷ superior',val:lip,fmt:lip.toFixed(2)+'×',ideal:'≈ 1,5×',score:gs(lip,1.5,.45),w:.45},
+      {k:'jaw',cat:'mandibula',label:'Largura da mandíbula',val:jaw,fmt:(jaw*100).toFixed(0)+'% do rosto',ideal:jawT,score:gs(jaw,jawI,.08),w:.5},
+      {k:'chin',cat:'mandibula',label:'Queixo ÷ lábio superior',val:chin,fmt:chin.toFixed(2)+'×',ideal:'≈ 2,1×',score:gs(chin,2.1,.4),w:.5},
+      {k:'asym',cat:'simetria',label:'Assimetria média',val:e,fmt:(e*100).toFixed(1)+'%',ideal:'< 1,5%',score:Math.max(1,10*Math.exp(-e/.04)),w:1},
+      {k:'thirds',cat:'proporcoes',label:'Terço médio ÷ inferior',val:thirds,fmt:thirds.toFixed(2)+'×',ideal:'≈ 0,95×',score:gs(thirds,.95,.15),w:.5},
+      {k:'fwhr',cat:'proporcoes',label:'Largura ÷ altura do rosto',val:fwhr,fmt:fwhr.toFixed(2),ideal:'≈ '+fw.toFixed(2),score:gs(fwhr,fw,.3),w:.5}
+    ];
+    return{items,yaw,faceW,P};
+  }
+  function patches(raw){
+    const faceW=D(raw[0],raw[16]),browY=(A(raw,rng(17,21)).y+A(raw,rng(22,26)).y)/2,faceH=raw[8].y-browY,s=faceW*.13;
+    const c1=M(raw[2],raw[31]),c2=M(raw[14],raw[35]);c1.y-=faceH*.03;c2.y-=faceH*.03;
+    return[{x:c1.x-s/2,y:c1.y-s/2,w:s,h:s},{x:c2.x-s/2,y:c2.y-s/2,w:s,h:s},{x:raw[27].x-faceW*.11,y:browY-faceH*.27,w:faceW*.22,h:faceH*.1}];
+  }
+  function skinItems(st){
+    if(!st||!st.reliable)return[];
+    return[
+      {k:'tex',cat:'pele',label:'Textura da pele',val:st.rough,fmt:(st.rough*100).toFixed(1)+'%',ideal:'< 2%',score:Math.max(1,10*Math.exp(-st.rough/.05)),w:.6},
+      {k:'red',cat:'pele',label:'Uniformidade do tom',val:st.redStd,fmt:(st.redStd*100).toFixed(1)+'%',ideal:'< 2,5%',score:Math.max(1,10*Math.exp(-st.redStd/.07)),w:.4}
+    ];
+  }
+  function finalize(items,o){
+    const W={olhos:.2,nariz:.12,boca:.12,mandibula:.16,simetria:o.symW??.17,proporcoes:.17,pele:.06};
+    const cats={},raw={};
+    Object.keys(W).forEach(c=>{const it=items.filter(i=>i.cat===c);if(!it.length)return;const sw=it.reduce((a,b)=>a+b.w,0);raw[c]=it.reduce((a,b)=>a+b.score*b.w,0)/sw;cats[c]=r1(curve(raw[c]))});
+    let tw=0,ts=0;Object.keys(raw).forEach(c=>{tw+=W[c];ts+=W[c]*raw[c]});
+    const overall=r1(curve(ts/tw));
+    const gain=Math.min(2.2,.25+1.75*Math.pow(1-o.h,1.2)+(cats.pele?Math.max(0,6-cats.pele)*.05:0));
+    const pot=r1(Math.min(10,overall+gain));
+    return{cats,overall,pot};
+  }
+  function tier(s,sex){
+    const f=sex==='f';
+    if(s>=9.5)return{n:f?'TRUE EVE':'TRUE ADAM',d:'Proporções raríssimas'};
+    if(s>=9)return{n:f?'STACY':'CHAD',d:'Proporções excepcionais'};
+    if(s>=6)return{n:'GOOD',d:'Proporções acima da média'};
+    return{n:'MIDDLE',d:'Proporções na faixa comum'};
+  }
+  return{measureFront,patches,skinItems,finalize,tier,rotate,D,M,A,rng,r1};
+})();
+if(typeof window!=='undefined')window.Core=Core;
+</script>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const MODEL_BASE='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/';
+const Q=[
+ {id:'sex',t:'Qual referência de proporções usar?',h:'Ajusta o ideal de mandíbula e largura do rosto. O resto da análise é igual.',o:[['Masculina','m'],['Feminina','f'],['Neutra (média)','n']],scored:false},
+ {id:'skin',t:'Como é a sua rotina de pele?',o:[['Nenhuma',0],['Só sabonete ou água',1],['Limpo e hidrato',2],['Limpo, hidrato e uso ativos (retinoide, vitamina C)',3]]},
+ {id:'sun',t:'Você usa protetor solar?',o:[['Nunca',0],['De vez em quando, na praia',1],['Na maioria dos dias',2],['Todo dia, e reaplico',3]]},
+ {id:'sleep',t:'Quanto você dorme por noite?',o:[['Menos de 6 h',0],['Entre 6 e 7 h',1],['7 h ou mais, em horário irregular',2],['7 a 9 h em horário regular',3]]},
+ {id:'water',t:'Quanta água você bebe por dia?',o:[['Quase nada, só com sede',0],['Cerca de 1 L',1],['Cerca de 2 L',2],['Mais de 2 L',3]]},
+ {id:'train',t:'Quantos treinos por semana?',o:[['Nenhum',0],['1 a 2',1],['3 a 4',2],['5 ou mais',3]]},
+ {id:'diet',t:'Como é a sua alimentação?',o:[['Muito ultraprocessado, fast-food e refrigerante',0],['Mistura, com bastante açúcar',1],['Na maior parte, comida de verdade',2],['Comida de verdade, proteína e vegetais todo dia',3]]},
+ {id:'teeth',t:'E os cuidados com os dentes?',o:[['Escovo 1× ao dia ou menos',0],['2× ao dia, sem fio dental',1],['2× ao dia com fio dental',2],['Rotina completa e dentista no último ano',3]]},
+ {id:'groom',t:'Cabelo, barba e sobrancelha',o:[['Não cuido, sem corte definido',0],['Cuido de vez em quando',1],['Corte regular, barba e sobrancelha aparadas',2],['Corte pensado para o meu rosto, rotina fixa',3]]},
+ {id:'posture',t:'Como está a sua postura?',o:[['Cabeça à frente, ombros curvados',0],['Piora quando estou cansado ou no celular',1],['Razoável',2],['Boa, eu treino isso',3]]},
+ {id:'vice',t:'Cigarro, vape ou álcool',o:[['Fumo ou uso vape todo dia',0],['Álcool várias vezes por semana',1],['Só ocasionalmente',2],['Não uso',3]]}
+];
+const S={ans:{},qi:0,imgs:{f:null,s:null},eng:null,sex:'n'};
+let cur='s-intro';
+function go(id){
+  $('#'+cur).classList.remove('active');cur=id;const el=$('#'+id);el.scrollTop=0;el.classList.add('active');
+  document.body.classList.toggle('res',id==='s-result');
+}
+/* intro */
+$('#age').onchange=e=>$('#start').disabled=!e.target.checked;
+$('#start').onclick=()=>{S.eng=loadEngine().catch(e=>{S.engErr=e;throw e});S.eng.catch(()=>{});S.qi=0;renderQ(0,1);go('s-quiz')};
+/* quiz */
+function prog(){const n=Object.keys(S.ans).length;$('#qFill').style.width=(n/Q.length*100)+'%';$('#qCount').textContent=n+'/'+Q.length}
+function renderQ(i,dir){
+  S.qi=i;const q=Q[i],deck=$('#deck'),card=document.createElement('div'),a=S.ans[q.id];
+  card.className='qcard glass '+(dir>0?'from-r':'from-l');
+  card.innerHTML=`<div class="eyebrow">Pergunta ${String(i+1).padStart(2,'0')}</div><h2>${q.t}</h2><p class="qh">${q.h||''}</p><div class="opts">${q.o.map((o,k)=>`<button class="opt${a&&a.k===k?' sel':''}" data-k="${k}"><span class="dot"></span><span>${o[0]}</span></button>`).join('')}</div>`;
+  const old=deck.querySelector('.qcard:not(.out)');
+  deck.appendChild(card);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>card.classList.remove('from-r','from-l')));
+  if(old){old.classList.add('out',dir>0?'to-l':'to-r');setTimeout(()=>old.remove(),560)}
+  let lock=false;
+  card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(lock)return;lock=true;const k=+b.dataset.k;
+    card.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+    S.ans[q.id]={k,v:q.o[k][1],label:q.o[k][0]};if(q.id==='sex')S.sex=q.o[k][1];
+    prog();
+    setTimeout(()=>{i<Q.length-1?renderQ(i+1,1):go('s-photos')},380);
+  });
+  prog();
+}
+$('#qBack').onclick=()=>{S.qi>0?renderQ(S.qi-1,-1):go('s-intro')};
+/* photos */
+function pick(inp,slot,key){
+  inp.onchange=()=>{
+    const f=inp.files[0];if(!f)return;const im=new Image();
+    im.onload=()=>{S.imgs[key]=im;const s=$(slot);s.classList.add('has');s.querySelector('img').src=im.src;$('#go').disabled=!(S.imgs.f&&S.imgs.s)};
+    im.src=URL.createObjectURL(f);
+  };
+}
+pick($('#inF'),'#slotF','f');pick($('#inS'),'#slotS','s');
+$('#go').onclick=analyze;
+/* engine */
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)})}
+async function loadEngine(){
+  if(!window.faceapi)await loadScript(MODEL_BASE+'dist/face-api.js');
+  const fa=window.faceapi;
+  try{await fa.tf.setBackend('webgl')}catch(e){try{await fa.tf.setBackend('cpu')}catch(_){}}
+  await fa.tf.ready();
+  await Promise.all([fa.nets.tinyFaceDetector.loadFromUri(MODEL_BASE+'model'),fa.nets.faceLandmark68Net.loadFromUri(MODEL_BASE+'model')]);
+}
+async function detect(img){
+  const sc=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
+  c.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0,c.width,c.height);
+  const fa=window.faceapi;let det=null;
+  for(const [sz,th] of [[512,.45],[608,.3]]){
+    det=await fa.detectSingleFace(c,new fa.TinyFaceDetectorOptions({inputSize:sz,scoreThreshold:th})).withFaceLandmarks();
+    if(det)break;
+  }
+  if(!det)return{canvas:c,pts:null};
+  return{canvas:c,pts:det.landmarks.positions.map(p=>({x:p.x,y:p.y})),boxW:det.detection.box.width};
+}
+async function plain(img){const sc=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return{canvas:c,pts:null}}
+function skinStats(cv,pts){
+  const ctx=cv.getContext('2d',{willReadFrequently:true});let rs=0,cs=0,ls=0,n=0;
+  Core.patches(pts).forEach(r=>{
+    const x=Math.max(0,Math.round(r.x)),y=Math.max(0,Math.round(r.y)),w=Math.min(cv.width-x,Math.round(r.w)),h=Math.min(cv.height-y,Math.round(r.h));
+    if(w<8||h<8)return;
+    const d=ctx.getImageData(x,y,w,h).data,L=new Float32Array(w*h),C=new Float32Array(w*h);let sl=0;
+    for(let i=0;i<w*h;i++){const R=d[i*4],G=d[i*4+1],B=d[i*4+2];L[i]=.299*R+.587*G+.114*B;C[i]=(R-G)/(R+G+1);sl+=L[i]}
+    const ml=sl/(w*h);let acc=0,cnt=0;
+    for(let yy=1;yy<h-1;yy++)for(let xx=1;xx<w-1;xx++){let s=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)s+=L[(yy+dy)*w+xx+dx];acc+=Math.abs(L[yy*w+xx]-s/9);cnt++}
+    let mc=0;C.forEach(v=>mc+=v);mc/=C.length;let vc=0;C.forEach(v=>vc+=(v-mc)*(v-mc));
+    rs+=(acc/cnt)/Math.max(1,ml);cs+=Math.sqrt(vc/C.length);ls+=ml;n++;
+  });
+  if(!n)return null;
+  const meanL=ls/n;
+  return{rough:rs/n,redStd:cs/n,meanL,reliable:meanL>60&&meanL<215};
+}
+/* scan animation */
+const GROUPS=[{n:'MANDÍBULA',a:0,b:16},{n:'SOBRANCELHAS',a:17,b:26},{n:'NARIZ',a:27,b:35},{n:'OLHOS',a:36,b:47},{n:'BOCA',a:48,b:67}];
+const LINES=[[0,16,0],[17,21,0],[22,26,0],[27,30,0],[31,35,0],[36,41,1],[42,47,1],[48,59,1],[60,67,1]];
+function mesh(pts){
+  if(pts._m)return pts._m;const set=new Set();
+  pts.forEach((p,i)=>{pts.map((q,j)=>[j,(p.x-q.x)**2+(p.y-q.y)**2]).filter(o=>o[0]!==i).sort((a,b)=>a[1]-b[1]).slice(0,3).forEach(o=>set.add(Math.min(i,o[0])+'-'+Math.max(i,o[0])))});
+  return pts._m=[...set].map(s=>s.split('-').map(Number));
+}
+function fit(cv,src,maxW){
+  const maxH=innerHeight*.46;let W=Math.min(maxW,src.width),H=W*src.height/src.width;if(H>maxH){H=maxH;W=H*src.width/src.height}
+  const dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,W,H};
+}
+function scene(ctx,W,H,src,pts,t,dur,final){
+  const f=final?1:t/dur,sx=W/src.width,sy=H/src.height;
+  ctx.clearRect(0,0,W,H);ctx.drawImage(src,0,0,W,H);ctx.fillStyle='rgba(0,16,30,.6)';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(143,220,255,.06)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=26){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+  for(let y=0;y<H;y+=26){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  if(!final){
+    const first=Math.min(1,t/900),scY=first<1?first*H:((t-900)/1500%1)*H;
+    if(first<1){ctx.save();ctx.beginPath();ctx.rect(0,0,W,scY);ctx.clip();ctx.globalAlpha=.55;ctx.drawImage(src,0,0,W,H);ctx.restore()}
+    const g=ctx.createLinearGradient(0,scY-40,0,scY);g.addColorStop(0,'rgba(143,220,255,0)');g.addColorStop(1,'rgba(143,220,255,.35)');
+    ctx.fillStyle=g;ctx.fillRect(0,scY-40,W,40);ctx.fillStyle='#bff0ff';ctx.shadowColor='#8fdcff';ctx.shadowBlur=14;ctx.fillRect(0,scY-1,W,2);ctx.shadowBlur=0;
+  }else{ctx.save();ctx.globalAlpha=.4;ctx.drawImage(src,0,0,W,H);ctx.restore()}
+  if(!pts)return;
+  const P=pts.map(p=>({x:p.x*sx,y:p.y*sy}));
+  let x0=1e9,y0=1e9,x1=0,y1=0;P.forEach(p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)});
+  const pad=(x1-x0)*.16;x0-=pad;x1+=pad;y0-=pad;y1+=pad;
+  const ba=Math.min(1,f*8);ctx.strokeStyle='rgba(143,220,255,'+ba+')';ctx.lineWidth=1.6;const L=(x1-x0)*.12;
+  [[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]].forEach(([x,y,a,b])=>{ctx.beginPath();ctx.moveTo(x,y+b*L);ctx.lineTo(x,y);ctx.lineTo(x+a*L,y);ctx.stroke()});
+  const rt=i=>(final?-1:.08+i/68*.5)*dur;
+  const al=i=>final?1:Math.max(0,Math.min(1,(t-rt(i))/260));
+  const ma=final?1:Math.max(0,Math.min(1,(f-.58)/.15));
+  if(ma>0){ctx.strokeStyle='rgba(143,220,255,'+.2*ma+')';ctx.lineWidth=.7;mesh(pts).forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(P[a].x,P[a].y);ctx.lineTo(P[b].x,P[b].y);ctx.stroke()})}
+  ctx.lineWidth=1.3;
+  LINES.forEach(([a,b,cl])=>{const k=Math.min(al(a),al(b));if(k<=0)return;ctx.strokeStyle='rgba(143,220,255,'+.8*k+')';ctx.beginPath();ctx.moveTo(P[a].x,P[a].y);for(let i=a+1;i<=b;i++)ctx.lineTo(P[i].x,P[i].y);if(cl)ctx.closePath();ctx.stroke()});
+  ctx.shadowColor='#8fdcff';ctx.shadowBlur=9;
+  P.forEach((p,i)=>{const k=al(i);if(k<=0)return;ctx.fillStyle='rgba(215,245,255,'+k+')';ctx.beginPath();ctx.arc(p.x,p.y,1.2+1.4*k,0,7);ctx.fill()});
+  ctx.shadowBlur=0;
+  const mo=final?1:Math.max(0,Math.min(1,(f-.72)/.15));
+  if(mo>0){
+    const brow=(P[19].y+P[24].y+P[21].y+P[22].y)/4,xa=x0+pad*.3,xb=x1-pad*.3;
+    ctx.save();ctx.globalAlpha=mo;ctx.setLineDash([5,5]);ctx.strokeStyle='rgba(143,220,255,.7)';ctx.lineWidth=1;
+    [[brow,'T1'],[P[33].y,'T2'],[P[8].y,'T3']].forEach(([y])=>{ctx.beginPath();ctx.moveTo(xa,y);ctx.lineTo(xb,y);ctx.stroke()});
+    const mx=(P[27].x+P[8].x)/2;ctx.beginPath();ctx.moveTo(mx,y0);ctx.lineTo(mx,y1);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle='#bff0ff';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(P[39].x,P[39].y);ctx.lineTo(P[42].x,P[42].y);ctx.stroke();
+    ctx.font='600 9.5px ui-monospace,Menlo,monospace';ctx.fillStyle='#8fdcff';
+    GROUPS.forEach((g,i)=>{const p=P[Math.round((g.a+g.b)/2)];const right=i%2===0;const tx=right?x1+2:x0-2;ctx.textAlign=right?'right':'left';
+      ctx.strokeStyle='rgba(143,220,255,.4)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(right?x1-pad*.2:x0+pad*.2,p.y);ctx.stroke();
+      ctx.fillText(g.n,right?x1-pad*.2:x0+pad*.2,p.y-4)});
+    ctx.restore();
+  }
+}
+function runScan(cv,src,pts,dur,onT){
+  const{ctx,W,H}=fit(cv,src,Math.min(innerWidth-56,420));const t0=performance.now();
+  return new Promise(res=>{(function fr(n){const t=n-t0;scene(ctx,W,H,src,pts,Math.min(t,dur),dur,false);onT&&onT(Math.min(1,t/dur));t<dur?requestAnimationFrame(fr):res()})(t0)});
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function setSt(txt,pct){$('#stTxt').textContent=txt;$('#stPct').textContent=Math.round(pct)+'%';$('#stFill').style.width=pct+'%'}
+function logL(t){const l=$('#log'),d=document.createElement('div');d.textContent=t;l.appendChild(d);while(l.children.length>5)l.firstChild.remove()}
+function fail(t,p){$('#eT').textContent=t;$('#eP').textContent=p;go('s-error')}
+/* analysis */
+async function analyze(){
+  go('s-scan');$('#log').innerHTML='';setSt('Iniciando motor de IA…',3);
+  const cv=$('#cv');cv.width=cv.height=1;
+  try{if(!S.eng){S.eng=loadEngine();S.eng.catch(()=>{})}await S.eng}catch(e){
+    S.eng=null;return fail('Não consegui iniciar o motor de análise','Ele baixa cerca de 1 MB na primeira vez, então precisa de conexão com a internet (cdn.jsdelivr.net). Nenhuma nota foi gerada. Verifique a conexão e tente de novo.')}
+  logL('Motor de IA carregado');setSt('Detectando rosto…',12);
+  let F,Sd=null;
+  try{F=await detect(S.imgs.f);try{Sd=await detect(S.imgs.s)}catch(e){Sd=null}if(!Sd)Sd=await plain(S.imgs.s)}catch(e){return fail('A leitura falhou','Algo deu errado ao processar as fotos. Tente com outras imagens. Nenhuma nota foi gerada.')}
+  if(!F.pts)return fail('Não achei seu rosto na foto de frente','Use luz de frente, rosto inteiro no enquadramento, sem óculos, boné ou cabelo cobrindo. Prefiro não dar nota a dar uma nota inventada.');
+  const sex=S.sex,fr=Core.measureFront(F.pts,sex);
+  if(Math.abs(fr.yaw)>.18)return fail('A foto "de frente" está virada','Olhe reto para a câmera. Com o rosto girado a simetria e as proporções saem erradas, e eu não vou dar uma nota falsa.');
+  let conf=100;const warns=[];
+  if(Math.abs(fr.yaw)>.07){conf-=20;warns.push('Rosto levemente virado na foto de frente: o peso da simetria foi reduzido.')}
+  if(F.boxW/F.canvas.width<.22){conf-=15;warns.push('O rosto ocupa pouco da foto de frente: os pontos perdem precisão.')}
+  let st=skinStats(F.canvas,F.pts),st2=Sd&&Sd.pts?skinStats(Sd.canvas,Sd.pts):null;
+  if(st&&st2&&st.reliable&&st2.reliable)st={rough:st.rough*.7+st2.rough*.3,redStd:st.redStd*.7+st2.redStd*.3,meanL:st.meanL,reliable:true};
+  if(!st||!st.reliable){conf-=10;warns.push('Iluminação ruim (escura ou estourada): a pele ficou fora da nota.')}
+  const items=fr.items.concat(Core.skinItems(st));
+  const scored=Q.filter(q=>q.scored!==false);const h=scored.reduce((a,q)=>a+S.ans[q.id].v,0)/(scored.length*3);
+  const fin=Core.finalize(items,{h,symW:Math.abs(fr.yaw)>.07?.08:.17});
+  let profNote='Foto de perfil usada como segunda amostra de pele e para a animação.';
+  if(!Sd||!Sd.pts)profNote='Não consegui ler pontos no perfil. Ângulos de perfil (nariz, queixo) exigem medida cefalométrica que o navegador não faz com confiança, então não entraram na nota.';
+  else profNote='Perfil: o detector de pontos é treinado para rostos de frente, então os ângulos de perfil não entram na nota. A foto serviu de segunda amostra de pele.';
+  const R={items,cats:fin.cats,overall:fin.overall,pot:fin.pot,sex,conf:conf>=85?'Alta':conf>=65?'Média':'Baixa',warns,profNote,F,Sd,h,tier:Core.tier(fin.overall,sex),potTier:Core.tier(fin.pot,sex)};
+  R.plan=buildPlan(R);
+  /* animação */
+  const steps=[[.05,'Mapeando 68 pontos'],[.28,'Medindo olhos'],[.42,'Medindo nariz e boca'],[.56,'Medindo mandíbula'],[.7,'Calculando simetria'],[.84,'Terços e proporções']];let si=0;
+  await runScan(cv,F.canvas,F.pts,6000,p=>{while(si<steps.length&&p>=steps[si][0]){logL(steps[si][1]);si++}setSt('Analisando rosto de frente',15+p*55)});
+  setSt('Lendo o perfil',72);logL('Amostrando pele');
+  await runScan(cv,Sd.canvas,Sd.pts,2600,p=>setSt('Lendo o perfil',72+p*18));
+  setSt('Cruzando com seus hábitos',93);logL('Calculando nota final');await sleep(1100);setSt('Pronto',100);await sleep(350);
+  renderResult(R);go('s-result');
+}
+/* plano */
+function buildPlan(R){
+  const T=(t,d)=>({t,d}),P={},it=k=>R.items.find(x=>x.k===k),a=id=>S.ans[id];
+  const add=(id,title,sev,tips,meas)=>{const p=P[id]=P[id]||{id,title,sev:99,meas:[],tips:[]};p.sev=Math.min(p.sev,sev);if(meas)p.meas.push(meas);p.tips.push(...tips)};
+  const TP={
+    tilt:i=>i.val<6?[T('Eleve a linha do olhar','Deixe a cauda da sobrancelha terminar na altura do canto externo do olho, ou um pouco acima. Tire só fios abaixo do arco, nunca de cima.'),T('Reduza o que puxa o olho para baixo','Olheira e bolsa fazem o canto externo cair. Sono regular, menos sal à noite e creme de contorno com cafeína ajudam.'),T('Ângulo da câmera','Foto de cima para baixo derruba o olhar. Câmera na altura dos olhos ou um pouco acima.')]:[],
+    space:i=>i.val>1?[T('Olhos afastados','Preencha o início da sobrancelha, perto do nariz, para aproximar visualmente. Óculos com ponte escura e marcada também ajudam.')]:[T('Olhos próximos','Deixe o início da sobrancelha um pouco mais afastado do nariz e evite aparar entre elas. Armação de ponte clara e fina abre o rosto.')],
+    open:i=>i.val<.34?[T('Olhar cansado','Sono de 7 a 9 h, pausas de tela (a cada 20 min, olhar 20 s para longe) e hidratação reduzem o olho "murcho".')]:[],
+    noseW:i=>i.val>1?[T('Nariz largo para a distância dos olhos','É estrutura, não muda com exercício. Barba bem desenhada e óculos de armação marcada reequilibram o centro do rosto.'),T('Cuidado com a lente','Selfie perto e de baixo alarga o nariz. Afaste o celular uns 60 cm e use zoom 2×.'),T('Procedimentos','Rinoplastia só com cirurgião plástico qualificado, e depois de pensar bastante. Estilo e foto resolvem boa parte da percepção.')]:[T('Nariz fino para o rosto','Sobrancelha um pouco mais cheia e barba rente equilibram a face. Não é um problema a corrigir, é uma característica a harmonizar.')],
+    noseF:i=>[],
+    mouthN:i=>i.val<1.5?[T('Boca pequena para o nariz','Sorriso natural alonga a linha da boca. Hidratar e esfoliar o lábio 1× por semana melhora o contorno.'),T('Dentes mais claros dão contraste','Clareamento só supervisionado por dentista, nunca fitas ou carvão caseiros.')]:[T('Boca larga para o nariz','Barba cheia ao redor da boca ou bigode ajusta a proporção. Evite batom ou lip tint em tom muito vivo se quiser reduzir a largura.')],
+    lip:i=>i.val<1.5?[T('Lábios com pouco volume','Bálsamo com FPS todos os dias, esfoliação suave semanal e beber água. Não morda os lábios: ressecam e escurecem.')]:[T('Lábio superior fino','Hidratação diária e esfoliação suave. Preenchimento é decisão médica, não estética de internet.')],
+    jaw:i=>i.val<(R.sex==='m'?.76:R.sex==='f'?.68:.72)?[T('Reduza a gordura do rosto','É o que mais borra a linha da mandíbula. Déficit calórico moderado (uns 300 a 500 kcal) com treino de força, sem dieta extrema.'),T('Desenhe a linha com a barba','Se tiver barba, mantenha o contorno do maxilar bem definido e rente. Laterais baixas no cabelo aumentam o contraste.'),T('O que não funciona','Mewing e aparelhos de mastigação não têm evidência de mudar o osso de adultos. Não gaste dinheiro com isso.')]:[T('Mandíbula larga','Está acima do ideal. Cabelo com volume no topo e laterais não muito curtas equilibram a proporção.')],
+    chin:i=>i.val<2.1?[T('Queixo curto','Barba curta no queixo ou cavanhaque cria projeção visual. Postura com a cabeça alinhada também ajuda.')]:[T('Queixo longo','Barba mais cheia nas laterais e menos no queixo encurta a linha. Evite só cavanhaque.')],
+    asym:i=>[T('Assimetria leve é normal','A leitura achou '+i.fmt+' de diferença média entre os lados. Os pontos têm margem de erro, então não tire conclusões sobre milímetros.'),T('Hábitos que acentuam','Dormir sempre do mesmo lado e mastigar de um lado só marcam o rosto. Alterne, ou durma de barriga para cima.'),T('Sobrancelhas primeiro','É a assimetria que mais aparece em foto. Iguale altura e arco usando uma régua ou lápis como guia.'),T('Corte e ângulo','Risca lateral e franja compensam. Em foto, um leve 3/4 pelo seu melhor lado funciona.')],
+    thirds:i=>i.val>.95?[T('Terço médio mais longo','Franja ou topete que cobre parte da testa e barba curta equilibram. Evite penteado todo para trás.')]:[T('Terço inferior longo','Cabelo com volume no topo e barba rente no queixo reduzem a sensação de rosto comprido.')],
+    fwhr:i=>i.val<(R.sex==='m'?2.05:R.sex==='f'?1.9:1.97)?[T('Rosto mais estreito','Laterais mais cheias no cabelo e barba um pouco mais larga na altura das bochechas alargam visualmente.')]:[T('Rosto mais largo','Volume no topo do cabelo e laterais mais baixas alongam a leitura do rosto.')],
+    tex:i=>[T('Textura irregular','Esfoliação química suave 2× por semana (ácido salicílico ou lático) e, à noite, retinoide em baixa concentração, começando 2× por semana.'),T('Acne ou cicatrizes','Se houver acne ativa ou marcas, dermatologista resolve melhor do que produto de internet.')],
+    red:i=>[T('Tom desigual ou vermelhidão','Niacinamida de manhã, banho morno e menos esfoliação. Se persistir, procure dermatologista.')]
+  };
+  const NAMES={olhos:'Olhos',nariz:'Nariz',boca:'Boca',mandibula:'Mandíbula',simetria:'Simetria',proporcoes:'Proporções',pele:'Pele'};
+  Object.keys(R.cats).forEach(c=>{
+    if(R.cats[c]>=6)return;
+    const its=R.items.filter(i=>i.cat===c).sort((x,y)=>x.score-y.score);let n=0;
+    its.forEach((i,ix)=>{if(i.score>=6.5&&ix>0)return;if(n>=2)return;const tp=TP[i.k](i);if(!tp.length)return;n++;add(c,NAMES[c],R.cats[c],tp,i.label+': '+i.fmt+' (ideal '+i.ideal+')')});
+  });
+  const H=(id,title,fn)=>{const v=a(id).v;if(v<=1)add(id==='skin'||id==='sun'?'pele':id,title,2+v*1.5,fn(v,a(id).label))};
+  H('skin','Pele',(v,l)=>[T('Comece simples','Você respondeu "'+l.toLowerCase()+'". Limpar de manhã e à noite, hidratar e usar protetor já bastam por 4 semanas, antes de qualquer ativo.')]);
+  H('sun','Pele',(v,l)=>[T('Protetor solar todo dia','FPS 30 a 50, mesmo nublado ou perto de janela. É o "anti-idade" mais comprovado. Reaplique a cada 2 a 3 h no sol.')]);
+  H('sleep','Sono',(v,l)=>[T('Meta: 7 a 9 h, horário fixo','Você dorme "'+l.toLowerCase()+'". Sono curto aparece no rosto como olheira, inchaço e pele opaca, e é o ganho mais rápido.'),T('Rotina da noite','Sem tela 30 a 60 min antes de deitar, quarto escuro e fresco, e cafeína só até umas 8 h antes de dormir.')]);
+  H('water','Hidratação',(v,l)=>[T('Água ao longo do dia','Deixe uma garrafa de 500 ml à vista e encha 3 a 4 vezes. Urina amarelo-clara é um bom sinal.'),T('Menos sal à noite','Reduz o inchaço do rosto de manhã.')]);
+  H('train','Treino',(v,l)=>[T(v===0?'Comece com 3 treinos de força':'Suba para 3 a 4 treinos','Corpo inteiro, uns 40 min. Força melhora postura, composição corporal e, por reduzir gordura, a definição do rosto.'),T('Passos diários','Caminhar 7 a 10 mil passos por dia ajuda a perder gordura sem estressar o corpo.')]);
+  H('diet','Alimentação',(v,l)=>[T('Troque o que mais pesa','Primeiro bebidas açucaradas e fast-food por comida de verdade. Proteína em toda refeição. Sem dieta radical.'),T('Açúcar e pele','Muito açúcar e ultraprocessado inflamam a pele e pioram acne e viço.')]);
+  H('teeth','Dentes e sorriso',(v,l)=>[T('Rotina mínima','Escovar 2× ao dia por 2 min e usar fio dental todo dia. O sorriso é a primeira coisa lida em um rosto.'),T('Dentista','Limpeza anual e, se quiser, clareamento supervisionado.')]);
+  H('groom','Cabelo, barba e sobrancelha',(v,l)=>[T('Corte a cada 3 a 5 semanas','Leve uma foto de referência ao barbeiro e peça um corte que respeite o formato do seu rosto.'),T('Barba e sobrancelha','Defina a linha do pescoço e das bochechas, ou mantenha rente. Na sobrancelha, tire só fios fora do desenho, nunca afine demais.')]);
+  H('posture','Postura',(v,l)=>[T('Cabeça alinhada','Cabeça projetada à frente cria papada e encurta o pescoço. Faça retração cervical (3×12 por dia), remada e face pull.'),T('Telas na altura dos olhos','Celular e monitor mais altos evitam a cabeça caída.')]);
+  H('vice','Cigarro, vape e álcool',(v,l)=>[T('Maior ganho possível','Cigarro e vape envelhecem a pele, deixam o tom acinzentado e mancham os dentes. Álcool em excesso desidrata e inflama o rosto.'),T('Apoio','Reduzir já muda a pele em semanas. No Brasil, o SUS oferece tratamento para parar de fumar.')]);
+  return Object.values(P).sort((x,y)=>x.sev-y.sev);
+}
+/* resultado */
+const C=2*Math.PI*86;
+function countTo(el,to,ms){const t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/ms),e=1-Math.pow(1-p,3);el.textContent=(to*e).toFixed(1);if(p<1)requestAnimationFrame(f)})(t0)}
+function renderResult(R){
+  S.R=R;
+  [$('#rgM'),$('#rgP')].forEach(e=>{e.style.setProperty('--c',C);e.style.strokeDasharray=C;e.style.strokeDashoffset=C});
+  $('#tM').textContent=R.tier.n;$('#dM').textContent=R.tier.d;
+  $('#dP').textContent='se você seguir o plano. Osso não muda: o ganho vem de pele, gordura, cabelo, sono e postura.';
+  const NM={olhos:'Olhos',nariz:'Nariz',boca:'Boca',mandibula:'Mandíbula',simetria:'Simetria',proporcoes:'Proporções',pele:'Pele'};
+  $('#subs').innerHTML=Object.keys(R.cats).map(c=>`<div class="sub"><span>${NM[c]}</span><b>${R.cats[c].toFixed(1)}</b><div class="bar"><i style="width:0" data-w="${R.cats[c]*10}"></i></div></div>`).join('');
+  $('#meas').innerHTML='<div class="lbl" style="padding:14px 0 4px">Medidas</div>'+R.items.map(i=>`<div class="mrow"><div>${i.label}<br><small>ideal ${i.ideal}</small></div><div style="text-align:right"><b>${i.fmt}</b><br><small>nota ${i.score.toFixed(1)}</small></div></div>`).join('');
+  $('#notes').innerHTML=`<b style="color:var(--ink)">Confiança da leitura: ${R.conf}</b><br>${R.warns.map(w=>w+'<br>').join('')}${R.profNote}<br><br>Os 68 pontos têm margem de erro de alguns pixels, e os ideais vêm de proporções clássicas da literatura. Servem como referência, não como veredito. Uma nota baixa não diz nada sobre o seu valor.`;
+  buildPlanUI(R);
+  setTab('p-nota');
+  requestAnimationFrame(()=>setTimeout(()=>{
+    $('#rgM').style.strokeDashoffset=C*(1-R.overall/10);$('#rgP').style.strokeDashoffset=C*(1-R.pot/10);
+    countTo($('#nM'),R.overall,1800);countTo($('#nP'),R.pot,1800);
+    $$('#subs .bar i').forEach(i=>i.style.width=i.dataset.w+'%');
+  },400));
+}
+function buildPlanUI(R){
+  const ch=$('#chips'),pl=$('#plan');
+  if(!R.plan.length){ch.innerHTML='';pl.innerHTML='<h3>Nada crítico</h3><p class="meas" style="color:var(--mute)">Suas medidas e hábitos não mostraram problemas relevantes. Mantenha a rotina e refaça a análise em alguns meses.</p>';return}
+  ch.innerHTML=R.plan.map((p,i)=>`<button class="chip${i?'':' on'}" data-i="${i}">${p.title}</button>`).join('');
+  const show=i=>{
+    const p=R.plan[i];$$('.chip').forEach((c,k)=>c.classList.toggle('on',k===i));
+    pl.innerHTML=`<h3>${p.title}</h3>${p.meas.length?`<div class="meas">${p.meas.join('<br>')}</div>`:''}`+p.tips.map((t,k)=>`<div class="tip" style="animation-delay:${k*70}ms"><i>${k+1}</i><div><b>${t.t}</b><p>${t.d}</p></div></div>`).join('');
+  };
+  ch.onclick=e=>{const b=e.target.closest('.chip');if(b)show(+b.dataset.i)};show(0);
+}
+function setTab(id){
+  $$('.pane').forEach(p=>p.classList.toggle('on',p.id===id));
+  const bs=$$('#tabbar button');bs.forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+  $('#ind').style.transform='translateX('+bs.findIndex(b=>b.dataset.t===id)*96+'px)';
+  $('#s-result').scrollTop=0;
+  if(id==='p-analise'&&S.R){requestAnimationFrame(()=>{const{ctx,W,H}=fit($('#cvR'),S.R.F.canvas,Math.min(innerWidth-56,420));scene(ctx,W,H,S.R.F.canvas,S.R.F.pts,1,1,true)})}
+}
+$('#tabbar').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
+$('#again').onclick=()=>{S.ans={};S.imgs={f:null,s:null};['#slotF','#slotS'].forEach(s=>$(s).classList.remove('has'));$('#inF').value=$('#inS').value='';$('#go').disabled=true;$('#deck').innerHTML='';renderQ(0,1);go('s-quiz')};
+$('#eBtn').onclick=()=>go('s-photos');
+})();
+</script>
+</body>
+</html>
